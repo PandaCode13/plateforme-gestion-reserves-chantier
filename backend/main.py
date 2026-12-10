@@ -1,12 +1,14 @@
 import os
-
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
+from routes.auth import router as auth_router
+
 app = FastAPI(title="Backend")
+app.include_router(auth_router)
 
 frontend_origins = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000")
 

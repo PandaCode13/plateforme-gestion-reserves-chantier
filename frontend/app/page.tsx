@@ -1,5 +1,7 @@
-export default function Home() {
+import LoginPage from './Pages/login';
+
+export default function Page() {
   return (
-    <h1>Welcome to the Frontend</h1>
+    <LoginPage ></LoginPage>
   );
 }
