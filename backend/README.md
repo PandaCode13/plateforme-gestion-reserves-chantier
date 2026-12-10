@@ -24,13 +24,13 @@ Si PowerShell empêche l'activation de l'environnement virtuel, utilisez directe
 Dans le dossier `backend`, avec l'environnement virtuel activé :
 
 ```powershell
-fastapi dev main.py
+python -m fastapi dev main.py
 ```
 
 Le serveur de développement écoute sur [http://localhost:8000](http://localhost:8000). Pour lancer FastAPI sans activer l'environnement virtuel :
 
 ```powershell
-.\.venv\Scripts\fastapi.exe dev main.py
+.\.venv\Scripts\python.exe -m fastapi dev main.py
 ```
 
 ## Démarrer avec Docker Compose
@@ -64,6 +64,20 @@ La documentation interactive des routes est disponible sur [http://localhost:800
 | --- | --- | --- |
 | `GET` | `/health-check` | Vérifie que l'API répond. Retourne `{"status":"healthy"}`. |
 | `GET` | `/api/data` | Retourne un exemple de données : un message et une liste d'entiers. |
+| `POST` | `/api/auth/login` | Vérifie un compte de démonstration et ouvre une session HTTP-only. |
+| `GET` | `/api/auth/me` | Retourne l'utilisateur de la session courante. |
+| `POST` | `/api/auth/logout` | Ferme la session courante. |
+
+### Comptes fictifs de démonstration
+
+Pour les activer localement, définissez `ENABLE_DEMO_USERS=true` dans `backend/.env` (voir `.env.example`). Ne les activez pas en production. Les sessions sont stockées en mémoire et sont supprimées au redémarrage du backend ; ce mécanisme sert uniquement au prototype. En production, définissez `APP_ENV=production` et `ENABLE_DEMO_USERS=false` pour désactiver les comptes de test et imposer le cookie `Secure`.
+
+| Rôle | Adresse e-mail | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@teknosure.test` | `DemoAdmin2026!` |
+| Conducteur de travaux | `conducteur@teknosure.test` | `DemoChantier2026!` |
+| Maître d’œuvre / OPC | `moe@teknosure.test` | `DemoMoe2026!` |
+| Entreprise intervenante | `entreprise@teknosure.test` | `DemoEntreprise2026!` |
 
 ## Configuration CORS
 
@@ -71,4 +85,4 @@ En développement, l'API autorise les requêtes cross-origin depuis `http://loca
 
 ## Dépendances
 
-Les dépendances Python sont déclarées dans `pyproject.toml`. La dépendance directe du projet est `fastapi[standard]`.
+Les dépendances Python sont déclarées dans `pyproject.toml`. Les mots de passe des comptes fictifs sont hachés avec Argon2.
