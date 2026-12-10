@@ -1,38 +1,50 @@
 name: gestion-chantier
+
 services:
   db:
-    image: postgres:17
+    image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${DATABASE_NAME:-gestion_chantier}
-      POSTGRES_USER: ${DATABASE_USER:-gestion_chantier}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-gestion-chantier-dev}
-    ports:
-      - "${DATABASE_PORT:-5432}:5432"
+      POSTGRES_DB: ${DATABASE_NAME:?Définissez DATABASE_NAME dans backend/.env}
+      POSTGRES_USER: ${DATABASE_USER:?Définissez DATABASE_USER dans backend/.env}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Définissez DATABASE_PASSWORD dans backend/.env}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-gestion_chantier} -d ${DATABASE_NAME:-gestion_chantier}"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
+    restart: unless-stopped
 
   backend:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     environment:
-      # Depuis le conteneur backend, PostgreSQL est joignable via le nom du service "db".
       DATABASE_HOST: db
       DATABASE_PORT: 5432
-      DATABASE_NAME: ${DATABASE_NAME:-gestion_chantier}
-      DATABASE_USER: ${DATABASE_USER:-gestion_chantier}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-gestion-chantier-dev}
+      DATABASE_NAME: ${DATABASE_NAME}
+      DATABASE_USER: ${DATABASE_USER}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:3000}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_EXPIRATION_TIME: ${JWT_EXPIRATION_TIME:-3600}
+      APP_ENV: ${APP_ENV}
+      ENABLE_DEMO_USERS: ${ENABLE_DEMO_USERS:-false}
+      SESSION_EXPIRATION_TIME: ${SESSION_EXPIRATION_TIME:-3600}
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health-check', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
 
   frontend:
     build:
@@ -43,7 +55,9 @@ services:
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
-  pgdata:
+  postgres_data:

@@ -80,8 +80,21 @@ docker compose -f backend/docker-compose.yml down
 | --- | --- | --- |
 | `GET` | `/health-check` | État de santé de l'API (`{"status":"healthy"}`) |
 | `GET` | `/api/data` | Exemple de données renvoyées par le backend |
+| `POST` | `/api/auth/login` | Connexion avec un compte de démonstration ; crée un cookie de session HTTP-only |
+| `GET` | `/api/auth/me` | Retourne l'utilisateur connecté |
+| `POST` | `/api/auth/logout` | Ferme la session |
 
 Le backend autorise les requêtes CORS provenant de `http://localhost:3000` pour le développement local.
+
+### Comptes de démonstration
+
+Activez `ENABLE_DEMO_USERS=true` dans `backend/.env` pour utiliser les comptes suivants. Ils sont réservés au développement et ne doivent pas être activés en production.
+
+| Rôle | Adresse e-mail | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@teknosure.test` | `DemoAdmin2026!` |
+| Conducteur de travaux | `conducteur@teknosure.test` | `DemoChantier2026!` |
+| Entreprise intervenante | `entreprise@teknosure.test` | `DemoEntreprise2026!` |
 
 ## Structure du projet
 
